@@ -118,8 +118,11 @@ class ESP32Service {
     }
   }
 
+  private plantingTimer: ReturnType<typeof setInterval> | null = null;
+
   private startMockPlanting() {
-    const plantInterval = setInterval(() => {
+    this.stopMockPlanting();
+    this.plantingTimer = setInterval(() => {
       if (this.isRunning) {
         this.mockStatus.plantedSaplings += 1;
         // Random battery drain
@@ -132,13 +135,14 @@ class ESP32Service {
           this.isRunning = false;
         }
       } else {
-        clearInterval(plantInterval);
+        this.stopMockPlanting();
       }
     }, 2000); // Plant a sapling every 2 seconds in mock mode
   }
 
   private stopMockPlanting() {
-    // Interval is cleared by the isRunning flag
+    if (this.plantingTimer !== null) clearInterval(this.plantingTimer);
+    this.plantingTimer = null;
   }
 
   getCurrentJobDuration(): number {
